@@ -3,13 +3,9 @@ import requests
 
 FILE_NAME = os.environ['FILE_NAME']
 
+# NOTE: all other prefixes (rdfs, owl, schema, iop, puv, sosa, skos) are declared
+# in the ConceptScheme sheet and written by xls2rdf: do not repeat them here.
 RENDERING_UPDATE = """@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
-@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
-@prefix owl: <http://www.w3.org/2002/07/owl#> .
-@prefix schema: <http://schema.org/>.
-@prefix iop:   <https://w3id.org/iadopt/ont/> .
-@prefix puv: <https://w3id.org/env/puv#> .
-@prefix sosa: <http://www.w3.org/ns/sosa/> .
 
 iop:constrains  a     owl:ObjectProperty ;
         rdfs:comment  "A Constraint constrains an Entity having a role in the Variable description." ;
@@ -52,14 +48,14 @@ iop:hasProperty  a    owl:ObjectProperty ;
 puv:uom
   a owl:ObjectProperty ;
   rdfs:comment "scale or unit of measurement" ;
-  rdfs:label "unit-of-measurement " ;
+  rdfs:label "unit-of-measurement" ;
   rdfs:range puv:UnitOfMeasurement .
 
 puv:statistic
   a owl:ObjectProperty ;
   rdfs:comment "statistical treatment" ;
   rdfs:domain puv:Parameter ;
-  rdfs:label "statistic " ;
+  rdfs:label "statistic" ;
   rdfs:range puv:ParameterStatistic .
 
 puv:method
@@ -68,7 +64,7 @@ puv:method
   rdfs:label "method" ;
   rdfs:range puv:Method .
 
-sosa:madeBySensor 
+sosa:madeBySensor
   a owl:ObjectProperty ;
   rdfs:label "made by sensor"@en ;
   skos:definition "Relation between an Observation and the Sensor which made the Observation."@en ;
