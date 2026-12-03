@@ -1,4 +1,5 @@
 import os
+import re
 import requests
 
 FILE_NAME = os.environ['FILE_NAME']
@@ -73,6 +74,11 @@ sosa:madeBySensor
   schema:rangeIncludes sosa:Sensor ;
   owl:inverseOf sosa:madeObservation ;
   rdfs:isDefinedBy sosa: .
+
+# The vocabulary is both a SKOS concept scheme and an OWL ontology (needed by OntoPortal/FAIR metadata).
+# Keep this here, NOT as an rdf:type row in the sheet: an explicit rdf:type row makes xls2rdf drop
+# skos:ConceptScheme and the skos:hasTopConcept / skos:topConceptOf statements.
+<http://vocabs.lter-europe.net/EnvThes/> a owl:Ontology .
 """
 
 vocab_file = open(f"./{FILE_NAME}.ttl", "r")
@@ -80,6 +86,16 @@ vocab = vocab_file.read()
 vocab_file.close()
 
 vocab = vocab.replace("@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .", RENDERING_UPDATE)
+
+# Fix datatypes of the ConceptScheme header values (xls2rdf -l en tags every header literal with @en).
+# Concept-level dates are already typed via the "dct:created^^xsd:date" column headers, so only the header matches.
+vocab = re.sub(r'dct:(created|modified) "(\d{4}-\d{2}-\d{2})"@en', r'dct:\1 "\2"^^xsd:date', vocab)
+vocab = re.sub(r'owl:versionInfo "([^"]+)"@en', r'owl:versionInfo "\1"', vocab)
+vocab = re.sub(r'vann:preferredNamespacePrefix "([^"]+)"@en', r'vann:preferredNamespacePrefix "\1"', vocab)
+vocab = vocab.replace('dct:language "en"@en', 'dct:language <http://id.loc.gov/vocabulary/iso639-1/en>')
+
+# Safety net: if xls2rdf did not expand the mod: prefix, it writes <mod:competencyQuestion> as a bogus IRI.
+vocab = vocab.replace('<mod:competencyQuestion>', '<https://w3id.org/mod#competencyQuestion>')
 
 vocab_file = open(f"./{FILE_NAME}.ttl", "w")
 vocab_file.write(vocab)
