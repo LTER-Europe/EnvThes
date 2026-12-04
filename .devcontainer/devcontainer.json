@@ -7,7 +7,12 @@
   "containerEnv": {
     "CODESPACE_NAME": "${{ codespace.name }}"
   },
+  "forwardPorts": [9090],
+  "portsAttributes": {
+    "9090": { "label": "Skosmos preview", "protocol": "http", "onAutoForward": "notify" },
+    "9030": { "label": "Fuseki (SPARQL)", "onAutoForward": "silent" },
+    "9031": { "label": "Fuseki cache", "onAutoForward": "silent" }
+  },
   "postCreateCommand": "bash .devcontainer/postCreate.sh",
   "postAttachCommand": "bash .devcontainer/postAttach.sh"
-
-  }
+}
