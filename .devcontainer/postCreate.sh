@@ -11,12 +11,26 @@ conda config --set channel_priority strict
 conda create -y -n sheet2rdf_dev python=3.8 pandas openpyxl requests rdflib shyaml
 conda activate sheet2rdf_dev
 
-# Download the vocabulary and convert it to ttl
-curl -L https://github.com/sparna-git/xls2rdf/releases/download/2.1.1/xls2rdf-app-2.1.1-onejar.jar -o xls2rdf.jar
-python src/sheet2xls.py
-java -jar xls2rdf.jar convert -i $FILE_NAME.xlsx -o $FILE_NAME.ttl -l en
-mv xls2rdf.log ./logs/
-python src/update.py
+# Vocabulary file name: Codespaces secret FILE_NAME if set, otherwise the .ttl file committed in the repository
+if [ -z "${FILE_NAME:-}" ]; then
+  FILE_NAME="$(ls -1 *.ttl 2>/dev/null | head -n 1 | sed 's/\.ttl$//')"
+fi
+export FILE_NAME
+echo "[INFO] Vocabulary file: ${FILE_NAME}.ttl"
+
+# Regenerate the TTL from the Google Sheet only when the sheet secrets are available
+# (Settings > Secrets and variables > Codespaces: FILE_NAME, SHEET_ID, SHEET_GID).
+# Without them, preview the TTL already committed in the repository.
+if [ -n "${SHEET_ID:-}" ]; then
+  echo "[INFO] SHEET_ID found: regenerating ${FILE_NAME}.ttl from the Google Sheet"
+  curl -L https://github.com/sparna-git/xls2rdf/releases/download/2.1.1/xls2rdf-app-2.1.1-onejar.jar -o xls2rdf.jar
+  python src/sheet2xls.py
+  java -jar xls2rdf.jar convert -i $FILE_NAME.xlsx -o $FILE_NAME.ttl -l en
+  mv xls2rdf.log ./logs/
+  python src/update.py
+else
+  echo "[INFO] SHEET_ID not set: previewing the committed ${FILE_NAME}.ttl (no regeneration)"
+fi
 
 # Clone the Skosmos source
 if [ ! -d "skosmos-src" ]; then
@@ -89,3 +103,5 @@ curl --retry 6 --retry-delay 2 --retry-connrefused -sSf -X PUT -H "Content-Type:
 
 # Signal that post-create finished
 touch /workspaces/.postcreate_done
+echo
+echo "Skosmos preview: https://${CODESPACE_NAME//_/-}-9090.app.github.dev/"
