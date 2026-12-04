@@ -23,11 +23,18 @@ echo "[INFO] Vocabulary file: ${FILE_NAME}.ttl"
 # Without them, preview the TTL already committed in the repository.
 if [ -n "${SHEET_ID:-}" ]; then
   echo "[INFO] SHEET_ID found: regenerating ${FILE_NAME}.ttl from the Google Sheet"
-  curl -L https://github.com/sparna-git/xls2rdf/releases/download/2.1.1/xls2rdf-app-2.1.1-onejar.jar -o xls2rdf.jar
-  python src/sheet2xls.py
-  java -jar xls2rdf.jar convert -i $FILE_NAME.xlsx -o $FILE_NAME.ttl -l en
-  mv xls2rdf.log ./logs/
-  python src/update.py
+  if curl -fL https://github.com/sparna-git/xls2rdf/releases/download/2.1.1/xls2rdf-app-2.1.1-onejar.jar -o xls2rdf.jar \
+     && python src/sheet2xls.py \
+     && java -jar xls2rdf.jar convert -i "$FILE_NAME.xlsx" -o "$FILE_NAME.ttl" -l en \
+     && mv xls2rdf.log ./logs/ \
+     && python src/update.py; then
+    echo "[INFO] ${FILE_NAME}.ttl regenerated from the Google Sheet"
+  else
+    echo "[WARN] Could not regenerate from the Google Sheet."
+    echo "[WARN] Check the Codespaces secrets FILE_NAME, SHEET_ID, SHEET_GID (same values as the Actions secrets)."
+    echo "[WARN] Falling back to the committed ${FILE_NAME}.ttl"
+    git checkout -- "${FILE_NAME}.ttl" "${FILE_NAME}.xlsx" "${FILE_NAME}.csv" 2>/dev/null || true
+  fi
 else
   echo "[INFO] SHEET_ID not set: previewing the committed ${FILE_NAME}.ttl (no regeneration)"
 fi
