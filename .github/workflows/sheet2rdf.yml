@@ -28,12 +28,14 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: conda-incubator/setup-miniconda@v3
+      - uses: conda-incubator/setup-miniconda@v4
         with:
           auto-update-conda: true
           python-version: "3.11"
+          channels: conda-forge
+          conda-remove-defaults: "true"
 
       - name: Prepare
         shell: bash -l {0}
@@ -160,7 +162,7 @@ jobs:
 
       - name: create-tag-and-release
         if: steps.checktag.outputs.exists == 'false'
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: v${{ steps.version.outputs.version }}
           name: "Release ${{ env.VOCAB_TYPE }} v${{ steps.version.outputs.version }}"
