@@ -10,7 +10,7 @@ if [[ -f /workspaces/.postcreate_done ]]; then
 else
   echo
   echo "Setup has not finished successfully."
-  echo "To check the logs, press F1 and run Codespaces: View creation log
-  echo "To rebuild the Codespace container, press F1 and run Codespaces: Rebuild Container
+  echo "To check the logs, press F1 and run Codespaces: View creation log"
+  echo "To rebuild the Codespace container, press F1 and run Codespaces: Rebuild Container"
   echo
 fi
